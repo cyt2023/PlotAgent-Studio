@@ -2,13 +2,15 @@
 
 > 本项目基于 [MatPlotAgent-fixed](https://github.com/cyt2023/MatplotAgent-fixed) 开发。原始研究项目为 [THUNLP/MatPlotAgent](https://github.com/thunlp/MatPlotAgent)，对应论文为 [MatPlotAgent: Method and Evaluation for LLM-Based Agentic Scientific Data Visualization](https://arxiv.org/abs/2402.11453)。
 
-PlotAgent Studio 是一个面向 Unity 的 AI 数据可视化 Demo。用户在 Unity 中输入自然语言绘图要求并指定 CSV、JSON 或 Excel 数据文件，Python 后端调用大模型生成和执行 Matplotlib 代码，完成错误修复、图片检查、候选结果比较与退化回滚，最后将图片、代码和日志返回 Unity 展示。
+PlotAgent Studio 是一个面向 Unity/VR 的 AI 数据可视化 Demo。用户在三维世界中的悬浮面板输入自然语言绘图要求并指定 CSV、JSON 或 Excel 数据文件，Python 后端调用大模型生成和执行 Matplotlib 代码，完成错误修复、图片检查、候选结果比较与退化回滚，最后将图片、代码和日志返回 Unity 展示。
 
 ## Unity 展示效果
 
 ![PlotAgent Studio Unity 运行效果](docs/images/unity-demo-result.png)
 
 上图展示了一次完整任务：Unity 上传绘图要求和 CSV，后端生成直方图并返回最终图片、Python 代码、运行日志与比较状态。
+
+当前版本已将界面由屏幕覆盖模式升级为 `WorldSpace Canvas`：面板悬浮在带透视相机、地面、灯光和空间参照物的三维场景中。二维图表仍以清晰纹理显示在面板上，后续可将面板挂接到 XR Rig，或与点云、时空立方体等三维可视化共同放置。
 
 Unity 界面包含：
 
@@ -21,7 +23,7 @@ Unity 界面包含：
 - 后端运行日志；
 - `comparison_status`、`review_skipped` 和 `rollback_used` 状态。
 
-Unity 本身不执行模型生成的 Python，也不直接访问模型 API。它只负责上传请求、轮询状态和显示结果，所有模型调用与代码执行都位于本机 FastAPI 后端。
+Unity 本身不执行模型生成的 Python，也不直接访问模型 API。它只负责三维空间中的交互、上传请求、轮询状态和显示结果，所有模型调用与代码执行都位于本机 FastAPI 后端。
 
 ```text
 Unity UI

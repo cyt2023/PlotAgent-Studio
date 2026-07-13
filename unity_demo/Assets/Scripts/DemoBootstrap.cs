@@ -2,11 +2,11 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>Builds a self-contained runtime UI without requiring TMP Essentials.</summary>
+/// <summary>Builds a self-contained world-space visualization panel and 3D demo scene.</summary>
 public sealed class DemoBootstrap : MonoBehaviour
 {
-    private static readonly Color Panel = new Color(.10f, .12f, .16f, 1f);
-    private static readonly Color Field = new Color(.16f, .19f, .24f, 1f);
+    private static readonly Color Panel = new Color(.10f, .12f, .16f, .90f);
+    private static readonly Color Field = new Color(.16f, .19f, .24f, .94f);
     private static readonly Color Accent = new Color(.16f, .55f, .95f, 1f);
     private static Font uiFont;
 
@@ -25,21 +25,28 @@ public sealed class DemoBootstrap : MonoBehaviour
     private void Build()
     {
         uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Camera sceneCamera = BuildWorld();
         if (FindObjectOfType<EventSystem>() == null)
             new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule)).transform.SetParent(transform);
 
-        GameObject canvasGo = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        GameObject canvasGo = new GameObject("Floating Visualization Panel", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvasGo.transform.SetParent(transform);
-        canvasGo.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+        Canvas canvas = canvasGo.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.worldCamera = sceneCamera;
+        canvas.sortingOrder = 10;
         CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1600, 900);
-        scaler.matchWidthOrHeight = .5f;
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+        scaler.dynamicPixelsPerUnit = 1f;
         RectTransform root = canvasGo.GetComponent<RectTransform>();
+        root.sizeDelta = new Vector2(1600, 900);
+        root.position = new Vector3(.15f, 1.62f, 2.65f);
+        root.rotation = Quaternion.Euler(0f, -4f, 0f);
+        root.localScale = Vector3.one * .0016f;
 
         Image left = Box("Controls", root, P(0, 0), P(.38f, 1), Panel);
-        Image right = Box("Results", root, P(.38f, 0), Vector2.one, new Color(.055f, .065f, .085f));
-        Label("Title", left.rectTransform, "MatPlotAgent-fixed", 30, TextAnchor.MiddleLeft, P(.04f, .91f), P(.96f, .98f));
+        Image right = Box("Results", root, P(.38f, 0), Vector2.one, new Color(.055f, .065f, .085f, .90f));
+        Label("Title", left.rectTransform, "PlotAgent Studio  |  World Panel", 27, TextAnchor.MiddleLeft, P(.04f, .91f), P(.96f, .98f));
         Label("Prompt label", left.rectTransform, "Plot prompt", 18, TextAnchor.MiddleLeft, P(.04f, .85f), P(.96f, .90f));
         InputField prompt = Input("Prompt", left.rectTransform, "Describe the chart you want...", true, P(.04f, .65f), P(.96f, .85f));
         Label("Path label", left.rectTransform, "Data file path (.csv / .json / .xlsx)", 18, TextAnchor.MiddleLeft, P(.04f, .59f), P(.96f, .64f));
@@ -67,6 +74,49 @@ public sealed class DemoBootstrap : MonoBehaviour
         generate.onClick.AddListener(client.Generate); reset.onClick.AddListener(client.ResetDemo);
         initial.onClick.AddListener(client.ShowInitialImage); candidate.onClick.AddListener(client.ShowCandidateImage);
         final.onClick.AddListener(client.ShowFinalImage);
+    }
+
+    private Camera BuildWorld()
+    {
+        Camera camera = Camera.main;
+        if (camera == null)
+        {
+            GameObject cameraGo = new GameObject("VR Preview Camera", typeof(Camera));
+            cameraGo.tag = "MainCamera";
+            cameraGo.transform.SetParent(transform);
+            camera = cameraGo.GetComponent<Camera>();
+        }
+        camera.transform.position = new Vector3(0f, 1.65f, -.45f);
+        camera.transform.LookAt(new Vector3(.1f, 1.55f, 2.65f));
+        camera.fieldOfView = 52f;
+        camera.nearClipPlane = .05f;
+        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.backgroundColor = new Color(.025f, .035f, .06f);
+
+        if (FindObjectOfType<Light>() == null)
+        {
+            GameObject lightGo = new GameObject("Soft Directional Light", typeof(Light));
+            lightGo.transform.SetParent(transform);
+            lightGo.transform.rotation = Quaternion.Euler(42f, -28f, 0f);
+            Light light = lightGo.GetComponent<Light>();
+            light.type = LightType.Directional; light.intensity = 1.05f;
+            light.color = new Color(.78f, .86f, 1f);
+        }
+
+        CreateWorldPrimitive("Floor", PrimitiveType.Plane, new Vector3(0f, 0f, 3f), new Vector3(1.2f, 1f, 1.2f), new Color(.055f, .075f, .11f));
+        CreateWorldPrimitive("Left Data Pillar", PrimitiveType.Cube, new Vector3(-2.25f, .8f, 3.8f), new Vector3(.18f, 1.6f, .18f), new Color(.08f, .38f, .70f));
+        CreateWorldPrimitive("Right Data Pillar", PrimitiveType.Cube, new Vector3(2.25f, 1.15f, 4.2f), new Vector3(.18f, 2.3f, .18f), new Color(.12f, .62f, .82f));
+        CreateWorldPrimitive("Left Data Point", PrimitiveType.Sphere, new Vector3(-2.25f, 1.75f, 3.8f), Vector3.one * .28f, Accent);
+        CreateWorldPrimitive("Right Data Point", PrimitiveType.Sphere, new Vector3(2.25f, 2.45f, 4.2f), Vector3.one * .32f, Accent);
+        return camera;
+    }
+
+    private void CreateWorldPrimitive(string name, PrimitiveType type, Vector3 position, Vector3 scale, Color color)
+    {
+        GameObject go = GameObject.CreatePrimitive(type);
+        go.name = name; go.transform.SetParent(transform); go.transform.position = position; go.transform.localScale = scale;
+        Renderer renderer = go.GetComponent<Renderer>();
+        if (renderer != null) renderer.material.color = color;
     }
 
     private static Vector2 P(float x, float y) { return new Vector2(x, y); }

@@ -1,16 +1,20 @@
-# Unity Demo
+# Unity World-Space Demo
 
-目标版本：Unity 2022.3 LTS。Unity 不保存 API Key，也不直接访问模型；所有模型调用都经过本机 FastAPI。
+目标版本：Unity 2022.3 LTS。
+
+该项目是本机 FastAPI 服务的三维客户端。运行时会自动创建透视相机、灯光、地面、空间参照物，以及一个位于三维世界中的半透明悬浮 Canvas。Unity 不保存 API Key，也不直接调用模型；所有模型访问与 Python 代码执行均位于后端。
 
 ## 运行
 
-1. Unity Hub 选择 **Add project from disk**，打开本目录。
-2. 打开 `Assets/Scenes/MatPlotAgentDemo.unity`。
-3. 启动 Python FastAPI 后端。
-4. 点击 Unity Play。
-5. `DemoBootstrap.cs` 会自动创建完整 Canvas、Prompt/Data Path 输入框、按钮、状态、进度、图片、代码和日志 UI，并完成事件绑定。
-6. 输入绘图要求与数据文件完整路径，点击 Generate。
+1. 在 Unity Hub 中选择 **Add project from disk**，打开本目录；
+2. 打开 `Assets/Scenes/MatPlotAgentDemo.unity`；
+3. 在仓库根目录启动 FastAPI；
+4. 点击 Unity Play；
+5. `DemoBootstrap.cs` 会创建完整的三维环境和 World Space UI；
+6. 输入绘图要求和数据文件绝对路径，点击 Generate。
 
-后端默认地址为 `http://127.0.0.1:8000`。第一版不依赖文件选择插件，Windows 路径示例：`C:\data\sample.csv`。
+后端默认地址为 `http://127.0.0.1:8000`。
 
-如需自定义界面，可将运行时 UI 改为场景预制体，再调用 `MatPlotAgentClient.Configure()` 绑定组件。完整后端与 API 说明见 `../docs/unity_integration.md`。
+当前桌面预览通过 Unity EventSystem 使用鼠标操作。面板已经采用 `WorldSpace Canvas`，因此后续可以将它挂接到 XR Rig，或增加 XR Ray Interactor，而不需要修改 Python/FastAPI 工作流。
+
+完整接口和配置说明见 `../docs/unity_integration.md`。
