@@ -6,6 +6,10 @@ PlotAgent Studio 是一个面向 Unity 的 AI 数据可视化 Demo。用户在 U
 
 ## Unity 展示效果
 
+![PlotAgent Studio Unity 运行效果](docs/images/unity-demo-result.png)
+
+上图展示了一次完整任务：Unity 上传绘图要求和 CSV，后端生成直方图并返回最终图片、Python 代码、运行日志与比较状态。
+
 Unity 界面包含：
 
 - 绘图要求输入框；
