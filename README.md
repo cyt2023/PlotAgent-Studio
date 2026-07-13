@@ -6,13 +6,17 @@ PlotAgent Studio 是一个面向 Unity/VR 的 AI 数据可视化 Demo。用户�
 
 ## Unity 展示效果
 
-![PlotAgent Studio Unity 运行效果](docs/images/unity-demo-result.png)
+![PlotAgent Studio 三维世界悬浮面板](docs/images/unity-world-panel.png)
 
-上图展示了一次完整任务：Unity 上传绘图要求和 CSV，后端生成直方图并返回最终图片、Python 代码、运行日志与比较状态。
+上图是当前 World Space 版本：可视化面板悬浮在 Unity 三维场景中，而不是覆盖在屏幕上的二维 UI。面板可以继续显示模型生成的图片、Python 代码、运行日志与比较状态。
 
 当前版本已将界面由屏幕覆盖模式升级为 `WorldSpace Canvas`：面板悬浮在带透视相机、地面、灯光和空间参照物的三维场景中。二维图表仍以清晰纹理显示在面板上，后续可将面板挂接到 XR Rig，或与点云、时空立方体等三维可视化共同放置。
 
-桌面预览时，按住鼠标右键拖动可以围绕面板观察，使用滚轮可以靠近或远离面板。
+桌面预览操作：
+
+- 按住鼠标右键拖动：围绕悬浮面板改变观察方向；
+- 鼠标滚轮：靠近或远离面板；
+- 鼠标左键：输入 Prompt、选择输入框和点击按钮。
 
 Unity 界面包含：
 
