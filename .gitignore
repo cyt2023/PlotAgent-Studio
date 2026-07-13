@@ -1,3 +1,13 @@
 __pycache__/
 workspace/
 .env
+*.key
+api_uploads/
+api_outputs/
+.pytest_cache/
+.test_tmp/
+unity_demo/Library/
+unity_demo/Temp/
+unity_demo/Logs/
+unity_demo/Obj/
+unity_demo/UserSettings/

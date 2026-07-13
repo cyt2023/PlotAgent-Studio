@@ -1,5 +1,21 @@
 # MatPlotAgent 本地化运行与修改说明
 
+> 新增：本仓库现已包含可复用 Python Runner、FastAPI 异步任务接口和 Unity 2022.3 LTS Demo。完整步骤见 [Unity/FastAPI 集成文档](docs/unity_integration.md)，原项目说明保存在 [README_ORIGINAL.md](README_ORIGINAL.md)。
+
+## 快速启动 API 与 Unity 集成
+
+```powershell
+python -m pip install -r requirements-local.txt
+$env:DASHSCOPE_API_KEY="你的百炼 Key"
+python -m uvicorn api_server:app --host 127.0.0.1 --port 8000
+```
+
+浏览器访问 `http://127.0.0.1:8000/health`，然后用 Unity Hub 打开 `unity_demo/`。CLI 原命令仍可使用：
+
+```powershell
+python local_run.py --example 76 --workspace workspace\example_76
+```
+
 原始项目：[THUNLP/MatPlotAgent](https://github.com/thunlp/MatPlotAgent)
 
 对应论文：[MatPlotAgent: Method and Evaluation for LLM-Based Agentic Scientific Data Visualization](https://arxiv.org/abs/2402.11453)
