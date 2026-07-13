@@ -17,4 +17,10 @@
 
 当前桌面预览通过 Unity EventSystem 使用鼠标操作。面板已经采用 `WorldSpace Canvas`，因此后续可以将它挂接到 XR Rig，或增加 XR Ray Interactor，而不需要修改 Python/FastAPI 工作流。
 
+桌面预览相机操作：
+
+- 按住鼠标右键拖动：围绕悬浮面板观察；
+- 鼠标滚轮：靠近或远离面板；
+- 相机距离和俯仰角均有限制，避免穿过面板或发生翻转。
+
 完整接口和配置说明见 `../docs/unity_integration.md`。

@@ -92,6 +92,9 @@ public sealed class DemoBootstrap : MonoBehaviour
         camera.nearClipPlane = .05f;
         camera.clearFlags = CameraClearFlags.SolidColor;
         camera.backgroundColor = new Color(.025f, .035f, .06f);
+        WorldCameraController controls = camera.GetComponent<WorldCameraController>();
+        if (controls == null) controls = camera.gameObject.AddComponent<WorldCameraController>();
+        controls.Configure(new Vector3(.1f, 1.55f, 2.65f));
 
         if (FindObjectOfType<Light>() == null)
         {
@@ -104,10 +107,6 @@ public sealed class DemoBootstrap : MonoBehaviour
         }
 
         CreateWorldPrimitive("Floor", PrimitiveType.Plane, new Vector3(0f, 0f, 3f), new Vector3(1.2f, 1f, 1.2f), new Color(.055f, .075f, .11f));
-        CreateWorldPrimitive("Left Data Pillar", PrimitiveType.Cube, new Vector3(-2.25f, .8f, 3.8f), new Vector3(.18f, 1.6f, .18f), new Color(.08f, .38f, .70f));
-        CreateWorldPrimitive("Right Data Pillar", PrimitiveType.Cube, new Vector3(2.25f, 1.15f, 4.2f), new Vector3(.18f, 2.3f, .18f), new Color(.12f, .62f, .82f));
-        CreateWorldPrimitive("Left Data Point", PrimitiveType.Sphere, new Vector3(-2.25f, 1.75f, 3.8f), Vector3.one * .28f, Accent);
-        CreateWorldPrimitive("Right Data Point", PrimitiveType.Sphere, new Vector3(2.25f, 2.45f, 4.2f), Vector3.one * .32f, Accent);
         return camera;
     }
 
